@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Shopping Discount Calculator — Enter product price and discount percentage to instantly see savings and final price.">
+    <title>DealCalc — Discount & Savings Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #06060f;
+            --bg-card: rgba(15, 15, 35, 0.75);
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-hover: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.07);
+            --text-white: #f0f0f8;
+            --text-light: #c0c0d8;
+            --text-muted: #6a6a8a;
+            --accent-purple: #8b5cf6;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-pink: #ec4899;
+            --accent-emerald: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --gradient-main: linear-gradient(135deg, #8b5cf6, #3b82f6, #06b6d4);
+            --gradient-pink: linear-gradient(135deg, #ec4899, #8b5cf6);
+            --gradient-save: linear-gradient(135deg, #10b981, #06b6d4);
+            --gradient-warm: linear-gradient(135deg, #f59e0b, #ef4444);
+            --shadow-purple: 0 0 50px rgba(139, 92, 246, 0.12);
+            --shadow-card: 0 20px 60px rgba(0, 0, 0, 0.4);
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Outfit', 'Inter', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* ===== Animated Background ===== */
+        .bg-mesh {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bg-mesh .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.25;
+        }
+
+        .bg-mesh .orb-1 {
+            width: 500px; height: 500px;
+            background: var(--accent-purple);
+            top: -15%; left: -10%;
+            animation: orbit1 12s ease-in-out infinite;
+        }
+
+        .bg-mesh .orb-2 {
+            width: 400px; height: 400px;
+            background: var(--accent-cyan);
+            bottom: -10%; right: -5%;
+            animation: orbit2 15s ease-in-out infinite;
+        }
+
+        .bg-mesh .orb-3 {
+            width: 300px; height: 300px;
+            background: var(--accent-pink);
+            top: 40%; left: 60%;
+            animation: orbit3 10s ease-in-out infinite;
+        }
+
+        .bg-mesh .orb-4 {
+            width: 200px; height: 200px;
+            background: var(--accent-emerald);
+            top: 20%; right: 20%;
+            animation: orbit1 18s ease-in-out infinite reverse;
+        }
+
+        @keyframes orbit1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(40px, -30px) scale(1.1); }
+            66% { transform: translate(-30px, 20px) scale(0.9); }
+        }
+
+        @keyframes orbit2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-50px, -40px) scale(1.15); }
+        }
+
+        @keyframes orbit3 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, 20px) scale(1.08); }
+            75% { transform: translate(-20px, -30px) scale(0.92); }
+        }
+
+        /* Grid pattern overlay */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        /* ===== Main Container ===== */
+        .app {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ===== Header ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .header .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--gradient-main);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3); }
+            50% { box-shadow: 0 4px 35px rgba(139, 92, 246, 0.5); }
+        }
+
+        .header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .header .tagline {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        /* ===== Main Card ===== */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(50px);
+            -webkit-backdrop-filter: blur(50px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: 28px;
+            box-shadow: var(--shadow-card), var(--shadow-purple);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--gradient-main);
+            opacity: 0.6;
+        }
+
+        /* ===== Input Groups ===== */
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .input-group label .icon {
+            font-size: 1rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            height: 58px;
+            background: var(--glass);
+            border: 1.5px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 0 50px 0 20px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 500;
+            color: var(--text-white);
+            outline: none;
+            transition: all var(--transition);
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper input::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+            font-size: 1rem;
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--accent-purple);
+            background: rgba(139, 92, 246, 0.06);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+        }
+
+        .input-suffix {
+            position: absolute;
+            right: 18px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .input-wrapper input:focus ~ .input-suffix {
+            color: var(--accent-purple);
+        }
+
+        /* ===== Quick Discount Chips ===== */
+        .quick-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .chip {
+            padding: 6px 14px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all var(--transition);
+            user-select: none;
+        }
+
+        .chip:hover {
+            background: rgba(139, 92, 246, 0.15);
+            border-color: rgba(139, 92, 246, 0.3);
+            color: var(--accent-purple);
+            transform: translateY(-1px);
+        }
+
+        .chip.active {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: var(--accent-purple);
+            color: var(--accent-purple);
+        }
+
+        /* ===== Calculate Button ===== */
+        .calculate-btn {
+            width: 100%;
+            height: 58px;
+            background: var(--gradient-main);
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #fff;
+            cursor: pointer;
+            transition: all var(--transition);
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 25px rgba(139, 92, 246, 0.3);
+        }
+
+        .calculate-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .calculate-btn:hover::before {
+            transform: translateX(100%);
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 35px rgba(139, 92, 246, 0.45);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* ===== Divider ===== */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+            margin: 24px 0;
+        }
+
+        /* ===== Results Section ===== */
+        .results {
+            display: none;
+            animation: resultSlide 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        @keyframes resultSlide {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 16px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .result-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 18px 16px;
+            transition: all var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            opacity: 0.7;
+        }
+
+        .result-card:hover {
+            background: var(--glass-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-card .label {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .result-card .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .result-card .unit {
+            font-size: 0.85rem;
+            font-weight: 400;
+            opacity: 0.7;
+            margin-left: 2px;
+        }
+
+        /* Card variants */
+        .card-original .value { color: var(--text-light); }
+        .card-original::before { background: linear-gradient(90deg, var(--accent-blue), transparent); }
+
+        .card-discount .value { color: var(--accent-orange); }
+        .card-discount::before { background: linear-gradient(90deg, var(--accent-orange), transparent); }
+
+        .card-saved .value { color: var(--accent-emerald); }
+        .card-saved::before { background: linear-gradient(90deg, var(--accent-emerald), transparent); }
+
+        .card-final .value { color: var(--accent-cyan); }
+        .card-final::before { background: linear-gradient(90deg, var(--accent-cyan), transparent); }
+
+        /* ===== Final Price Hero ===== */
+        .final-price-hero {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.1));
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .final-price-hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--gradient-save);
+        }
+
+        .final-price-hero .final-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent-emerald);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .final-price-hero .final-amount {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: var(--gradient-save);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+            line-height: 1.1;
+        }
+
+        .final-price-hero .final-amount .currency {
+            font-size: 1.4rem;
+            font-weight: 600;
+            vertical-align: top;
+            margin-right: 2px;
+        }
+
+        .final-price-hero .savings-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+            padding: 5px 14px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent-emerald);
+        }
+
+        /* ===== Items List ===== */
+        .items-section {
+            margin-top: 24px;
+        }
+
+        .items-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .items-header h3 {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .clear-all-btn {
+            background: none;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.7rem;
+            color: var(--accent-red);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .clear-all-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 220px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .items-list::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .items-list::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 10px;
+        }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            animation: itemSlide 0.3s ease both;
+            transition: all var(--transition);
+        }
+
+        .item-row:hover {
+            background: var(--glass-hover);
+        }
+
+        @keyframes itemSlide {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .item-info .item-price {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-white);
+        }
+
+        .item-info .item-detail {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .item-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .item-final {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent-emerald);
+        }
+
+        .item-delete {
+            width: 28px;
+            height: 28px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.7rem;
+            color: var(--accent-red);
+            transition: all var(--transition);
+        }
+
+        .item-delete:hover {
+            background: rgba(239, 68, 68, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* ===== Grand Total ===== */
+        .grand-total {
+            margin-top: 16px;
+            padding: 18px 20px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            border-radius: var(--radius-md);
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            animation: resultSlide 0.4s ease both;
+        }
+
+        .grand-total.show {
+            display: flex;
+        }
+
+        .grand-total .gt-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .grand-total .gt-values {
+            text-align: right;
+        }
+
+        .grand-total .gt-original {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        .grand-total .gt-final {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .grand-total .gt-saved {
+            font-size: 0.7rem;
+            color: var(--accent-emerald);
+            font-weight: 600;
+        }
+
+        /* ===== No items ===== */
+        .no-items {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .no-items .emoji {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        /* ===== Footer Link ===== */
+        .footer-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .footer-link a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.72rem;
+            letter-spacing: 0.5px;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            background: var(--glass);
+        }
+
+        .footer-link a:hover {
+            color: var(--accent-purple);
+            border-color: rgba(139, 92, 246, 0.3);
+            background: rgba(139, 92, 246, 0.06);
+        }
+
+        /* ===== Responsive — All Devices ===== */
+
+        /* Large tablets & desktops */
+        @media (min-width: 768px) {
+            .app {
+                max-width: 520px;
+            }
+
+            .card {
+                padding: 34px;
+            }
+
+            .input-wrapper input {
+                height: 62px;
+                font-size: 1.4rem;
+            }
+
+            .calculate-btn {
+                height: 62px;
+                font-size: 1.1rem;
+            }
+
+            .result-card .value {
+                font-size: 1.6rem;
+            }
+
+            .final-price-hero .final-amount {
+                font-size: 3.2rem;
+            }
+        }
+
+        /* Tablets */
+        @media (max-width: 767px) and (min-width: 481px) {
+            .app {
+                max-width: 460px;
+            }
+
+            .card {
+                padding: 28px;
+            }
+        }
+
+        /* Standard phones (max 480px) */
+        @media (max-width: 480px) {
+            body {
+                padding: 14px;
+            }
+
+            .app {
+                max-width: 100%;
+            }
+
+            .card {
+                padding: 22px;
+                border-radius: 22px;
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+
+            .header .logo-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 1.2rem;
+                border-radius: 12px;
+            }
+
+            .input-wrapper input {
+                height: 54px;
+                font-size: 1.2rem;
+                padding: 0 45px 0 16px;
+            }
+
+            .calculate-btn {
+                height: 54px;
+                font-size: 1rem;
+            }
+
+            .results-grid {
+                gap: 10px;
+            }
+
+            .result-card {
+                padding: 14px 12px;
+            }
+
+            .result-card .value {
+                font-size: 1.3rem;
+            }
+
+            .final-price-hero {
+                padding: 20px;
+            }
+
+            .final-price-hero .final-amount {
+                font-size: 2.3rem;
+            }
+
+            .chip {
+                padding: 5px 12px;
+                font-size: 0.72rem;
+            }
+
+            .item-row {
+                padding: 10px 14px;
+            }
+
+            .grand-total {
+                padding: 14px 16px;
+            }
+
+            .grand-total .gt-final {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Smaller phones (max 380px) */
+        @media (max-width: 380px) {
+            body {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 16px;
+                border-radius: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            .header .tagline {
+                font-size: 0.7rem;
+            }
+
+            .header .logo-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 1rem;
+                border-radius: 10px;
+            }
+
+            .input-group label {
+                font-size: 0.7rem;
+            }
+
+            .input-wrapper input {
+                height: 50px;
+                font-size: 1.1rem;
+                padding: 0 40px 0 14px;
+                border-radius: 12px;
+            }
+
+            .calculate-btn {
+                height: 50px;
+                font-size: 0.95rem;
+                border-radius: 12px;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .result-card .value {
+                font-size: 1.2rem;
+            }
+
+            .result-card .label {
+                font-size: 0.65rem;
+            }
+
+            .final-price-hero {
+                padding: 18px;
+                border-radius: var(--radius-md);
+            }
+
+            .final-price-hero .final-amount {
+                font-size: 2rem;
+            }
+
+            .final-price-hero .final-label {
+                font-size: 0.7rem;
+            }
+
+            .chip {
+                padding: 4px 10px;
+                font-size: 0.68rem;
+            }
+
+            .quick-chips {
+                gap: 6px;
+            }
+
+            .item-info .item-price {
+                font-size: 0.85rem;
+            }
+
+            .item-info .item-detail {
+                font-size: 0.65rem;
+            }
+
+            .item-final {
+                font-size: 0.85rem;
+            }
+
+            .footer-link a {
+                font-size: 0.65rem;
+                padding: 6px 14px;
+            }
+        }
+
+        /* Very small phones (max 340px) */
+        @media (max-width: 340px) {
+            body {
+                padding: 6px;
+            }
+
+            .card {
+                padding: 12px;
+                border-radius: 18px;
+            }
+
+            .header {
+                margin-bottom: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.1rem;
+            }
+
+            .input-wrapper input {
+                height: 46px;
+                font-size: 1rem;
+            }
+
+            .calculate-btn {
+                height: 46px;
+                font-size: 0.9rem;
+            }
+
+            .results-title {
+                font-size: 0.7rem;
+            }
+
+            .result-card {
+                padding: 12px 10px;
+            }
+
+            .result-card .value {
+                font-size: 1.05rem;
+            }
+
+            .final-price-hero .final-amount {
+                font-size: 1.7rem;
+            }
+
+            .savings-badge {
+                font-size: 0.65rem;
+                padding: 4px 10px;
+            }
+
+            .items-header h3 {
+                font-size: 0.7rem;
+            }
+
+            .grand-total .gt-final {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Landscape phones */
+        @media (max-height: 600px) and (orientation: landscape) {
+            body {
+                padding: 8px;
+                align-items: flex-start;
+            }
+
+            .header {
+                margin-bottom: 14px;
+            }
+
+            .header .tagline {
+                display: none;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .input-section {
+                gap: 12px;
+                margin-bottom: 16px;
+            }
+
+            .input-wrapper input {
+                height: 46px;
+            }
+
+            .calculate-btn {
+                height: 46px;
+            }
+
+            .divider {
+                margin: 16px 0;
+            }
+
+            .final-price-hero {
+                padding: 16px;
+            }
+
+            .final-price-hero .final-amount {
+                font-size: 2rem;
+            }
+
+            .results-grid {
+                gap: 8px;
+            }
+
+            .result-card {
+                padding: 12px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background -->
+    <div class="bg-mesh">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+    </div>
+    <div class="bg-grid"></div>
+
+    <div class="app">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">🛍️</div>
+                <h1>DealCalc</h1>
+            </div>
+            <p class="tagline">কত টাকা বাঁচলো? এক ক্লিকে জানো!</p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="card">
+            <!-- Input Section -->
+            <div class="input-section">
+                <div class="input-group">
+                    <label><span class="icon">💰</span> পণ্যের দাম</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="priceInput" placeholder="যেমন: 1500" min="0" step="any">
+                        <span class="input-suffix">৳</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><span class="icon">🏷️</span> ডিসকাউন্ট</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="discountInput" placeholder="যেমন: 20" min="0" max="100" step="any">
+                        <span class="input-suffix">%</span>
+                    </div>
+                    <div class="quick-chips">
+                        <span class="chip" data-value="5">5%</span>
+                        <span class="chip" data-value="10">10%</span>
+                        <span class="chip" data-value="15">15%</span>
+                        <span class="chip" data-value="20">20%</span>
+                        <span class="chip" data-value="25">25%</span>
+                        <span class="chip" data-value="30">30%</span>
+                        <span class="chip" data-value="50">50%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculate Button -->
+            <button class="calculate-btn" id="calculateBtn">
+                ⚡ হিসাব করো
+            </button>
+
+            <!-- Divider -->
+            <div class="divider"></div>
+
+            <!-- Results -->
+            <div class="results" id="results">
+                <div class="results-title">
+                    <span>📊</span> হিসাবের ফলাফল
+                </div>
+
+                <div class="results-grid">
+                    <div class="result-card card-original">
+                        <div class="label">🏪 আসল দাম</div>
+                        <div class="value" id="originalPrice">0<span class="unit">৳</span></div>
+                    </div>
+                    <div class="result-card card-discount">
+                        <div class="label">🏷️ ডিসকাউন্ট</div>
+                        <div class="value" id="discountPercent">0<span class="unit">%</span></div>
+                    </div>
+                    <div class="result-card card-saved">
+                        <div class="label">💚 বাঁচবে</div>
+                        <div class="value" id="savedAmount">0<span class="unit">৳</span></div>
+                    </div>
+                    <div class="result-card card-final">
+                        <div class="label">💳 দিতে হবে</div>
+                        <div class="value" id="payAmount">0<span class="unit">৳</span></div>
+                    </div>
+                </div>
+
+                <!-- Final Price Hero -->
+                <div class="final-price-hero">
+                    <div class="final-label">🎉 ফাইনাল প্রাইস</div>
+                    <div class="final-amount" id="finalAmount">
+                        <span class="currency">৳</span>0
+                    </div>
+                    <div class="savings-badge" id="savingsBadge">
+                        ✨ আপনি বাঁচালেন ৳0
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items List -->
+            <div class="items-section">
+                <div class="items-header">
+                    <h3>🧾 আইটেম লিস্ট</h3>
+                    <button class="clear-all-btn" id="clearAllBtn">🗑️ সব মুছো</button>
+                </div>
+                <div class="items-list" id="itemsList">
+                    <div class="no-items">
+                        <span class="emoji">🛒</span>
+                        উপরে দাম ও ডিসকাউন্ট দিয়ে হিসাব করো — <br>আইটেম এখানে জমা হবে!
+                    </div>
+                </div>
+
+                <!-- Grand Total -->
+                <div class="grand-total" id="grandTotal">
+                    <div class="gt-label">🧮 মোট</div>
+                    <div class="gt-values">
+                        <div class="gt-original" id="gtOriginal">৳0</div>
+                        <div class="gt-final" id="gtFinal">৳0</div>
+                        <div class="gt-saved" id="gtSaved">বাঁচলো ৳0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-link">
+            <a href="index.html">🔢 Calculator এ যাও</a>
+        </div>
+    </div>
+
+    <script>
+        // ===== State =====
+        const items = [];
+
+        // ===== DOM =====
+        const priceInput = document.getElementById('priceInput');
+        const discountInput = document.getElementById('discountInput');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resultsEl = document.getElementById('results');
+        const originalPriceEl = document.getElementById('originalPrice');
+        const discountPercentEl = document.getElementById('discountPercent');
+        const savedAmountEl = document.getElementById('savedAmount');
+        const payAmountEl = document.getElementById('payAmount');
+        const finalAmountEl = document.getElementById('finalAmount');
+        const savingsBadgeEl = document.getElementById('savingsBadge');
+        const itemsListEl = document.getElementById('itemsList');
+        const grandTotalEl = document.getElementById('grandTotal');
+        const gtOriginalEl = document.getElementById('gtOriginal');
+        const gtFinalEl = document.getElementById('gtFinal');
+        const gtSavedEl = document.getElementById('gtSaved');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+
+        // ===== Format =====
+        function formatTaka(amount) {
+            return amount.toLocaleString('en-IN', { 
+                minimumFractionDigits: 0, 
+                maximumFractionDigits: 2 
+            });
+        }
+
+        // ===== Quick Chips =====
+        document.querySelectorAll('.chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                discountInput.value = chip.dataset.value;
+                discountInput.focus();
+                // Auto-calculate if price is entered
+                if (priceInput.value) {
+                    doCalculation();
+                }
+            });
+        });
+
+        // ===== Calculate =====
+        function doCalculation() {
+            const price = parseFloat(priceInput.value);
+            const discount = parseFloat(discountInput.value);
+
+            if (!price || price <= 0) {
+                shakeEl(priceInput);
+                return;
+            }
+            if (isNaN(discount) || discount < 0 || discount > 100) {
+                shakeEl(discountInput);
+                return;
+            }
+
+            const savedAmount = price * (discount / 100);
+            const finalPrice = price - savedAmount;
+
+            // Update display
+            originalPriceEl.innerHTML = `${formatTaka(price)}<span class="unit">৳</span>`;
+            discountPercentEl.innerHTML = `${discount}<span class="unit">%</span>`;
+            savedAmountEl.innerHTML = `${formatTaka(savedAmount)}<span class="unit">৳</span>`;
+            payAmountEl.innerHTML = `${formatTaka(finalPrice)}<span class="unit">৳</span>`;
+            finalAmountEl.innerHTML = `<span class="currency">৳</span>${formatTaka(finalPrice)}`;
+            savingsBadgeEl.textContent = `✨ আপনি বাঁচালেন ৳${formatTaka(savedAmount)}`;
+
+            // Show results
+            resultsEl.classList.add('show');
+            resultsEl.style.animation = 'none';
+            resultsEl.offsetHeight; // trigger reflow
+            resultsEl.style.animation = '';
+
+            // Add to items list
+            items.push({
+                price,
+                discount,
+                saved: savedAmount,
+                final: finalPrice
+            });
+
+            renderItems();
+
+            // Clear inputs for next item
+            priceInput.value = '';
+            discountInput.value = '';
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            priceInput.focus();
+        }
+
+        calculateBtn.addEventListener('click', doCalculation);
+
+        // Enter key support
+        priceInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') discountInput.focus();
+        });
+
+        discountInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') doCalculation();
+        });
+
+        // ===== Shake Animation =====
+        function shakeEl(el) {
+            el.style.animation = 'shake 0.4s ease';
+            el.style.borderColor = 'var(--accent-red)';
+            setTimeout(() => {
+                el.style.animation = '';
+                el.style.borderColor = '';
+            }, 600);
+        }
+
+        // Add shake keyframes
+        const shakeStyle = document.createElement('style');
+        shakeStyle.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                20% { transform: translateX(-8px); }
+                40% { transform: translateX(8px); }
+                60% { transform: translateX(-5px); }
+                80% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(shakeStyle);
+
+        // ===== Render Items =====
+        function renderItems() {
+            if (items.length === 0) {
+                itemsListEl.innerHTML = `
+                    <div class="no-items">
+                        <span class="emoji">🛒</span>
+                        উপরে দাম ও ডিসকাউন্ট দিয়ে হিসাব করো — <br>আইটেম এখানে জমা হবে!
+                    </div>`;
+                grandTotalEl.classList.remove('show');
+                return;
+            }
+
+            itemsListEl.innerHTML = items.map((item, i) => `
+                <div class="item-row" style="animation-delay: ${i * 0.05}s">
+                    <div class="item-info">
+                        <span class="item-price">৳${formatTaka(item.price)}</span>
+                        <span class="item-detail">${item.discount}% ছাড় → ৳${formatTaka(item.saved)} বাঁচলো</span>
+                    </div>
+                    <div class="item-right">
+                        <span class="item-final">৳${formatTaka(item.final)}</span>
+                        <button class="item-delete" data-index="${i}" title="মুছে ফেলো">✕</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Grand Total
+            const totalOriginal = items.reduce((sum, it) => sum + it.price, 0);
+            const totalFinal = items.reduce((sum, it) => sum + it.final, 0);
+            const totalSaved = items.reduce((sum, it) => sum + it.saved, 0);
+
+            gtOriginalEl.textContent = `৳${formatTaka(totalOriginal)}`;
+            gtFinalEl.textContent = `৳${formatTaka(totalFinal)}`;
+            gtSavedEl.textContent = `বাঁচলো ৳${formatTaka(totalSaved)}`;
+            grandTotalEl.classList.add('show');
+        }
+
+        // ===== Delete Item =====
+        itemsListEl.addEventListener('click', (e) => {
+            const deleteBtn = e.target.closest('.item-delete');
+            if (!deleteBtn) return;
+            const index = parseInt(deleteBtn.dataset.index);
+            items.splice(index, 1);
+            renderItems();
+        });
+
+        // ===== Clear All =====
+        clearAllBtn.addEventListener('click', () => {
+            items.length = 0;
+            resultsEl.classList.remove('show');
+            renderItems();
+        });
+
+        // ===== Auto focus =====
+        priceInput.focus();
+    </script>
+</body>
+</html>
